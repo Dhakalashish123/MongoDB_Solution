@@ -1,0 +1,12 @@
+[
+  { $setWindowFields: { output: {
+      C: { $avg: "$rating" },
+      m: { $median: { input: "$students_enrolled", method: "approximate" } } } } },
+  { $addFields: { weighted_rating: { $round: [{ $add: [
+      { $multiply: [{ $divide: ["$students_enrolled", { $add: ["$students_enrolled", "$m"] }] }, "$rating"] },
+      { $multiply: [{ $divide: ["$m", { $add: ["$students_enrolled", "$m"] }] }, "$C"] }] }, 3] } } },
+  { $sort: { weighted_rating: -1, students_enrolled: -1 } },
+  { $limit: 10 },
+  { $project: { _id: 0, title: 1, provider: "$provider.name", certificate_type: 1,
+                rating: 1, students_enrolled: 1, weighted_rating: 1 } }
+]

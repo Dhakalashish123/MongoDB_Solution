@@ -1,0 +1,14 @@
+[
+  { $match: { year: { $gte: 2019, $lte: 2024 }, is_aggregate: false } },
+  { $lookup: { from: "countries", localField: "country_id", foreignField: "_id", as: "country" } },
+  { $unwind: "$country" },
+  { $group: { _id: "$country.income_group", countries: { $addToSet: "$country_id" },
+              advanced: { $avg: "$unemployment.advanced_education" },
+              intermediate: { $avg: "$unemployment.intermediate_education" },
+              basic: { $avg: "$unemployment.basic_education" } } },
+  { $project: { _id: 0, income_group: "$_id", countries: { $size: "$countries" },
+                advanced: { $round: ["$advanced", 1] }, intermediate: { $round: ["$intermediate", 1] },
+                basic: { $round: ["$basic", 1] },
+                basic_minus_advanced_pp: { $round: [{ $subtract: ["$basic", "$advanced"] }, 1] } } },
+  { $sort: { advanced: 1 } }
+]

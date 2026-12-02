@@ -1,0 +1,8 @@
+[
+  { $match: { qualification_id: "L6", breakdown: [], years_after_graduation: { $in: [1, 5] } } },
+  { $project: { _id: 0, tax_year: 1, years_after_graduation: 1,
+                sustained_employment_pct: "$outcomes.sustained_employment_pct",
+                employment_or_study_pct: "$outcomes.employment_or_further_study_pct",
+                median_earnings: "$earnings.median" } },
+  { $sort: { years_after_graduation: 1, tax_year: 1 } }
+]

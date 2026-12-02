@@ -1,0 +1,12 @@
+[
+  { $match: { tax_year_start: 2023, breakdown: [] } },
+  { $lookup: { from: "qualification_levels", localField: "qualification_id",
+               foreignField: "_id", as: "q" } },
+  { $unwind: "$q" },
+  { $project: { _id: 0, qualification: "$q.name", rqf_level: "$q.rqf_level",
+                years_after_graduation: 1, graduates: "$cohort.graduates",
+                sustained_employment_pct: "$outcomes.sustained_employment_pct",
+                employment_or_study_pct: "$outcomes.employment_or_further_study_pct",
+                median_earnings: "$earnings.median" } },
+  { $sort: { rqf_level: 1, years_after_graduation: 1 } }
+]

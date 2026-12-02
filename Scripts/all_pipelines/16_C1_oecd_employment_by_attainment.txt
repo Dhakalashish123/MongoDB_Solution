@@ -1,0 +1,17 @@
+[
+  { $match: { age_group: "25-64", sex: "All", is_aggregate: false, year: { $gte: 2022 },
+              "attainment.code": { $in: ["ISCED_5T8", "ISCED_0T2"] } } },
+  { $sort: { year: -1 } },
+  { $group: { _id: { country: "$country_id", level: "$attainment.code" },
+              year: { $first: "$year" }, rate: { $first: "$employment_rate" } } },
+  { $group: { _id: "$_id.country", year: { $max: "$year" },
+      tertiary: { $max: { $cond: [{ $eq: ["$_id.level", "ISCED_5T8"] }, "$rate", null] } },
+      below_upper_secondary: { $max: { $cond: [{ $eq: ["$_id.level", "ISCED_0T2"] }, "$rate", null] } } } },
+  { $match: { tertiary: { $ne: null }, below_upper_secondary: { $ne: null } } },
+  { $lookup: { from: "countries", localField: "_id", foreignField: "_id", as: "country" } },
+  { $unwind: "$country" },
+  { $project: { _id: 0, country: "$country.name", region: "$country.region", year: 1,
+                tertiary: 1, below_upper_secondary: 1,
+                advantage_pp: { $round: [{ $subtract: ["$tertiary", "$below_upper_secondary"] }, 1] } } },
+  { $sort: { advantage_pp: -1 } }
+]

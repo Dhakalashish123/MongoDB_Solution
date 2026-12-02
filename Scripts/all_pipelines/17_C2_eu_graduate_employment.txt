@@ -1,0 +1,10 @@
+[
+  { $match: { year: 2025, years_since_graduation: "1 to 3 years", age_group: "20-34", sex: "All",
+              "education_level.code": { $in: ["ED5-8", "ED3_4"] } } },
+  { $group: { _id: "$country_id", country: { $first: "$country_name" },
+      tertiary: { $max: { $cond: [{ $eq: ["$education_level.code", "ED5-8"] }, "$employment_rate", null] } },
+      upper_secondary: { $max: { $cond: [{ $eq: ["$education_level.code", "ED3_4"] }, "$employment_rate", null] } } } },
+  { $match: { tertiary: { $ne: null }, upper_secondary: { $ne: null } } },
+  { $addFields: { tertiary_premium_pp: { $round: [{ $subtract: ["$tertiary", "$upper_secondary"] }, 1] } } },
+  { $sort: { tertiary: -1 } }
+]

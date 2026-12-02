@@ -1,0 +1,11 @@
+[
+  { $group: { _id: "$provider.id", certifications: { $sum: 1 },
+              average_rating: { $avg: "$rating" }, learners: { $sum: "$students_enrolled" } } },
+  { $match: { certifications: { $gte: 10 } } },
+  { $lookup: { from: "providers", localField: "_id", foreignField: "_id", as: "provider" } },
+  { $unwind: "$provider" },
+  { $project: { _id: 0, provider: "$provider.name", certifications: 1,
+                average_rating: { $round: ["$average_rating", 3] }, learners: 1 } },
+  { $sort: { average_rating: -1, learners: -1 } },
+  { $limit: 10 }
+]

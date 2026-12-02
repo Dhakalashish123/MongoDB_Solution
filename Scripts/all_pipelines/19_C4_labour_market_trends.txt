@@ -1,0 +1,17 @@
+[
+  { $match: { age_band: "16-64", graduate_type: "Graduate" } },
+  { $project: { _id: 0, year: 1, source: "DfE", rate: "$rates.employment" } },
+  { $unionWith: { coll: "oecd_employment_by_attainment", pipeline: [
+      { $match: { country_id: "GBR", age_group: "25-64", sex: "All", "attainment.code": "ISCED_5T8" } },
+      { $project: { _id: 0, year: 1, source: "OECD", rate: "$employment_rate" } }] } },
+  { $unionWith: { coll: "eu_graduate_employment", pipeline: [
+      { $match: { country_id: "GBR", age_group: "20-34", sex: "All", "education_level.code": "ED5-8",
+                  years_since_graduation: "1 to 3 years" } },
+      { $project: { _id: 0, year: 1, source: "Eurostat", rate: "$employment_rate" } }] } },
+  { $match: { year: { $gte: 2012 } } },
+  { $group: { _id: "$year",
+      dfe_england_16_64: { $max: { $cond: [{ $eq: ["$source", "DfE"] }, "$rate", null] } },
+      oecd_uk_25_64: { $max: { $cond: [{ $eq: ["$source", "OECD"] }, "$rate", null] } },
+      eurostat_uk_recent_graduates: { $max: { $cond: [{ $eq: ["$source", "Eurostat"] }, "$rate", null] } } } },
+  { $sort: { _id: 1 } }
+]

@@ -1,0 +1,5 @@
+[
+  { $group: { _id: "$source_count", rows: { $sum: 1 }, countries: { $addToSet: "$country_id" } } },
+  { $project: { _id: 0, sources_in_row: "$_id", rows: 1, countries: { $size: "$countries" } } },
+  { $sort: { sources_in_row: 1 } }
+]

@@ -1,0 +1,12 @@
+[
+  { $match: { tax_year_start: 2023, qualification_id: "L6", breakdown: ["subject"],
+              years_after_graduation: { $in: [1, 10] }, "suppressed.earnings": false } },
+  { $group: { _id: "$subject_name",
+      year1: { $max: { $cond: [{ $eq: ["$years_after_graduation", 1] }, "$earnings.median", null] } },
+      year10: { $max: { $cond: [{ $eq: ["$years_after_graduation", 10] }, "$earnings.median", null] } } } },
+  { $match: { year1: { $ne: null }, year10: { $ne: null } } },
+  { $project: { _id: 0, subject: "$_id", year1: 1, year10: 1,
+                growth_pct: { $round: [{ $multiply: [{ $divide: [{ $subtract: ["$year10", "$year1"] }, "$year1"] }, 100] }, 0] } } },
+  { $sort: { growth_pct: -1 } },
+  { $limit: 8 }
+]

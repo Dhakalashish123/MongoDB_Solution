@@ -1,0 +1,10 @@
+[
+  { $match: { tax_year_start: 2023, qualification_id: "L6", years_after_graduation: 5,
+              sex: "All", "suppressed.earnings": false, "cohort.graduates": { $gte: 500 } } },
+  { $project: { _id: 0, subject: "$detailed_subject.name", graduates: "$cohort.graduates",
+                employment_pct: "$outcomes.sustained_employment_pct", median: "$earnings.median" } },
+  { $facet: {
+      highest_paid: [{ $sort: { median: -1 } }, { $limit: 8 }],
+      lowest_paid: [{ $sort: { median: 1 } }, { $limit: 8 }],
+      summary: [{ $group: { _id: null, subjects: { $sum: 1 }, average_median: { $avg: "$median" } } }] } }
+]

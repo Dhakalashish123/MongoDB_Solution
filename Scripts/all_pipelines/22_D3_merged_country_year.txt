@@ -1,0 +1,12 @@
+[
+  { $match: { year: { $gte: 2019, $lte: 2024 } } },
+  { $group: { _id: "$income_group", countries: { $addToSet: "$country_id" },
+              oecd_tertiary_employment: { $avg: "$oecd.tertiary_employment" },
+              eurostat_recent_graduates: { $avg: "$eurostat.recent_tertiary_employment" },
+              world_bank_unemployment_advanced: { $avg: "$world_bank.unemployment_advanced_education" } } },
+  { $project: { _id: 0, income_group: "$_id", countries: { $size: "$countries" },
+                oecd_tertiary_employment: { $round: ["$oecd_tertiary_employment", 1] },
+                eurostat_recent_graduates: { $round: ["$eurostat_recent_graduates", 1] },
+                world_bank_unemployment_advanced: { $round: ["$world_bank_unemployment_advanced", 1] } } },
+  { $sort: { world_bank_unemployment_advanced: 1 } }
+]

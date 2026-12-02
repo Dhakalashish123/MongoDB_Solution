@@ -1,0 +1,7 @@
+[
+  { $match: { tax_year_start: 2023, qualification_id: "L6", years_after_graduation: 5,
+              breakdown: ["current_region"], "suppressed.earnings": false } },
+  { $project: { _id: 0, region: "$profile.current_region", graduates: "$cohort.graduates",
+                median_earnings: "$earnings.median" } },
+  { $sort: { median_earnings: -1 } }
+]

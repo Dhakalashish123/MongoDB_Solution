@@ -1,0 +1,8 @@
+[
+  { $group: { _id: "$difficulty", certifications: { $sum: 1 },
+              average_rating: { $avg: "$rating" },
+              average_enrolment: { $avg: "$students_enrolled" } } },
+  { $project: { certifications: 1, average_rating: { $round: ["$average_rating", 3] },
+                average_enrolment: { $round: ["$average_enrolment", 0] } } },
+  { $sort: { average_rating: -1 } }
+]

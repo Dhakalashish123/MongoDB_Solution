@@ -1,0 +1,13 @@
+[
+  { $match: { year: 2019, source_count: { $gte: 4 } } },
+  { $addFields: { advantage_pp: { $round: [{ $subtract: ["$oecd.tertiary_employment",
+                                                         "$oecd.below_upper_secondary_employment"] }, 1] } } },
+  { $sort: { advantage_pp: -1 } },
+  { $limit: 12 },
+  { $project: { _id: 0, country: "$country_name", sources: "$source_count",
+                oecd_tertiary_employment: "$oecd.tertiary_employment",
+                eurostat_recent_graduates: "$eurostat.recent_tertiary_employment",
+                world_bank_unemployment_advanced: "$world_bank.unemployment_advanced_education",
+                kaggle_certifications: "$kaggle.certifications",
+                kaggle_average_rating: "$kaggle.average_rating", advantage_pp: 1 } }
+]

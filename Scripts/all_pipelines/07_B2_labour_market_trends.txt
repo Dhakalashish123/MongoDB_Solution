@@ -1,0 +1,15 @@
+[
+  { $match: { age_band: "16-64", graduate_type: { $in: ["Graduate", "Non-graduate"] } } },
+  { $group: { _id: "$year",
+      grad_emp: { $max: { $cond: [{ $eq: ["$graduate_type", "Graduate"] }, "$rates.employment", null] } },
+      non_emp: { $max: { $cond: [{ $eq: ["$graduate_type", "Non-graduate"] }, "$rates.employment", null] } },
+      grad_hs: { $max: { $cond: [{ $eq: ["$graduate_type", "Graduate"] }, "$rates.high_skilled_employment", null] } },
+      non_hs: { $max: { $cond: [{ $eq: ["$graduate_type", "Non-graduate"] }, "$rates.high_skilled_employment", null] } },
+      grad_pay: { $max: { $cond: [{ $eq: ["$graduate_type", "Graduate"] }, "$median_salary.all.nominal", null] } },
+      non_pay: { $max: { $cond: [{ $eq: ["$graduate_type", "Non-graduate"] }, "$median_salary.all.nominal", null] } } } },
+  { $project: { _id: 0, year: "$_id", graduate_employment: "$grad_emp", non_graduate_employment: "$non_emp",
+                employment_gap_pp: { $round: [{ $subtract: ["$grad_emp", "$non_emp"] }, 1] },
+                high_skilled_gap_pp: { $round: [{ $subtract: ["$grad_hs", "$non_hs"] }, 1] },
+                salary_premium_gbp: { $subtract: ["$grad_pay", "$non_pay"] } } },
+  { $sort: { year: 1 } }
+]

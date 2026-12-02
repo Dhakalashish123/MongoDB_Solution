@@ -1,0 +1,18 @@
+[
+  { $match: { tax_year_start: 2023, qualification_id: "L6", years_after_graduation: 5,
+              breakdown: ["subject"], "suppressed.earnings": false } },
+  { $setWindowFields: { output: {
+      minE: { $min: "$earnings.median" }, maxE: { $max: "$earnings.median" },
+      minW: { $min: "$outcomes.sustained_employment_pct" },
+      maxW: { $max: "$outcomes.sustained_employment_pct" } } } },
+  { $addFields: {
+      earnings_score: { $multiply: [{ $divide: [{ $subtract: ["$earnings.median", "$minE"] }, { $subtract: ["$maxE", "$minE"] }] }, 100] },
+      employment_score: { $multiply: [{ $divide: [{ $subtract: ["$outcomes.sustained_employment_pct", "$minW"] }, { $subtract: ["$maxW", "$minW"] }] }, 100] } } },
+  { $addFields: { outcome_score: { $round: [{ $avg: ["$earnings_score", "$employment_score"] }, 1] } } },
+  { $setWindowFields: { sortBy: { outcome_score: -1 }, output: { rank: { $rank: {} } } } },
+  { $project: { _id: "$subject_id", subject: "$subject_name", rank: 1, outcome_score: 1,
+                sustained_employment_pct: "$outcomes.sustained_employment_pct",
+                median_earnings: "$earnings.median", graduates: "$cohort.graduates",
+                tax_year: 1, basis: "First degree, 5 years after graduation" } },
+  { $merge: { into: "subject_scorecard", whenMatched: "replace", whenNotMatched: "insert" } }
+]

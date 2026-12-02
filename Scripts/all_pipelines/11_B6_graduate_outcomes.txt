@@ -1,0 +1,13 @@
+[
+  { $match: { tax_year_start: 2023, qualification_id: "L6", years_after_graduation: 5,
+              breakdown: ["sex", "subject"], "suppressed.earnings": false } },
+  { $group: { _id: "$subject_name",
+      female: { $max: { $cond: [{ $eq: ["$profile.sex", "Female"] }, "$earnings.median", null] } },
+      male: { $max: { $cond: [{ $eq: ["$profile.sex", "Male"] }, "$earnings.median", null] } } } },
+  { $match: { female: { $ne: null }, male: { $ne: null } } },
+  { $project: { _id: 0, subject: "$_id", female: 1, male: 1,
+                gap_gbp: { $subtract: ["$male", "$female"] },
+                gap_pct: { $round: [{ $multiply: [{ $divide: [{ $subtract: ["$male", "$female"] }, "$male"] }, 100] }, 1] } } },
+  { $sort: { gap_pct: -1 } },
+  { $limit: 8 }
+]

@@ -1,0 +1,8 @@
+[
+  { $match: { year: 2024 } },
+  { $project: { _id: 0, population: 1, graduate_type: 1, employment: "$rates.employment",
+                high_skilled: "$rates.high_skilled_employment",
+                unemployment: "$rates.unemployment",
+                median_salary: "$median_salary.all.nominal" } },
+  { $sort: { population: 1, employment: -1 } }
+]

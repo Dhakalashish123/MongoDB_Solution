@@ -1,0 +1,9 @@
+[
+  { $group: { _id: "$certificate_type", certifications: { $sum: 1 },
+              average_rating: { $avg: "$rating" },
+              median_enrolment: { $median: { input: "$students_enrolled", method: "approximate" } },
+              total_enrolment: { $sum: "$students_enrolled" } } },
+  { $project: { certifications: 1, average_rating: { $round: ["$average_rating", 3] },
+                median_enrolment: 1, total_enrolment: 1 } },
+  { $sort: { average_rating: -1 } }
+]
